@@ -1,11 +1,12 @@
 """Local snapshots of the latest successful repository previews."""
+import os
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
 from app.schemas.github_schema import RepositoryPreviewResponse
 
-DATABASE = Path(__file__).resolve().parents[2] / "archive.sqlite3"
+DATABASE = Path(os.getenv("DATABASE_PATH") or Path(__file__).resolve().parents[2] / "archive.sqlite3")
 
 
 @contextmanager

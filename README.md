@@ -27,6 +27,23 @@ if (-not (Test-Path backend/.env)) {
 
 Trage deinen OpenAI-API-Schlüssel in `backend/.env` unter `OPENAI_API_KEY` ein. Das Backend sendet Dateipfade und Markdown-Auszüge an OpenAI. Dabei können Kosten entstehen. `OPENAI_MODEL` legt das Modell fest (Standard `gpt-4o-mini`). Mit einem optionalen `GITHUB_TOKEN` in `backend/.env` verwendet das Backend authentifizierte GitHub-Anfragen.
 
+## Docker und Railway
+
+Für einen lokalen Test mit Docker Desktop im Projektstamm ausführen.
+
+```powershell
+docker build -t github-explorer .
+docker run --rm -p 127.0.0.1:8000:8000 --env-file backend/.env -v explorer-data:/data github-explorer
+```
+
+Unter http://127.0.0.1:8000/ liefert FastAPI das gebaute Frontend aus. Das Volume startet mit einem eigenen Archiv. Die lokale Datenbank wird nicht mitkopiert.
+
+1. In Railway das GitHub-Repository mit dem Projektstamm als Build-Verzeichnis verbinden. Dockerfile und railway.toml müssen im gewählten Branch vorhanden sein. Den Startbefehl aus dem Image verwenden.
+2. Ein Volume unter `/data` einbinden. Eine Instanz verwenden. Das Image setzt `DATABASE_PATH=/data/archive.sqlite3`. Railway stellt `PORT` bereit.
+3. In Railway `APP_PASSWORD` (langes zufälliges ASCII-Passwort) und `OPENAI_API_KEY` als geheime Variablen setzen. Optional `GITHUB_TOKEN` und `OPENAI_MODEL` ergänzen. Der Start auf Railway setzt Passwort und Volume voraus.
+4. Nach erfolgreichem Healthcheck unter `/health` eine HTTPS-Domain erstellen. Ohne Anmeldung müssen Startseite und API HTTP 401 liefern. Mit Benutzername `explorer` und dem gesetzten Passwort anmelden. Alle angemeldeten Nutzer können gemeinsam gespeicherte Einträge löschen. Bei aktivem Passwort sind pro Prozess insgesamt 30 Analyseanfragen je 60 Sekunden erlaubt. Ein Neustart setzt den Zähler zurück.
+5. Zwei Teststeckbriefe speichern und einen löschen. Erneut deployen und prüfen, dass nur der verbliebene Steckbrief ohne erneute Analyse geöffnet werden kann.
+
 ## Anwendung starten und stoppen
 
 Öffne zwei PowerShell-Terminals im Projektstamm.

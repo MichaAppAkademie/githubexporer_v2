@@ -25,7 +25,21 @@ Die Schritte 1 bis 6 bilden den ersten funktionsfähigen Stand. Die Suche verwen
 | 8 | ✅ Abgeschlossen | Projektsteckbriefe gezielt speichern und löschen | Nach einer Einzel- oder Mehrfachanalyse wählen Nutzer unabhängig von der Analyseauswahl aus, welche erfolgreich analysierten Repositories sie speichern möchten. Standardmäßig ist kein Repository zum Speichern ausgewählt. Erst ein Klick auf **Auswahl speichern** legt die ausgewählten Steckbriefe in SQLite an oder aktualisiert sie. Im Archiv können Nutzer einzelne Steckbriefe dauerhaft aus SQLite löschen. Gelöschte Steckbriefe verschwinden sofort aus dem Archiv und bleiben auch nach einem Neustart entfernt. Alle übrigen Archiveinträge bleiben unverändert. Gespeicherte Steckbriefe lassen sich nach einem Neustart ohne Benutzerkonto und ohne erneute OpenAI-Anfrage öffnen. |
 | 9 | ✅ Abgeschlossen | Projektübergreifende Statistiken anzeigen | Die Übersicht zeigt die Anzahl erfolgreich analysierter Repositories sowie die Häufigkeiten von Programmiersprachen, Technologien und Themen. Fehlgeschlagene Analysen werden getrennt ausgewiesen. |
 
-### Schritt 10 – Optional · Offen
+### Schritt 10 – Anwendung mit Docker auf Railway bereitstellen · Offen
+
+**Meilenstein 1 – Docker lokal testen**
+
+- Ein Dockerfile im Projektstamm baut das Frontend mit Node.js. FastAPI liefert das fertige Frontend unter `/` und die API unter `/api` in einem gemeinsamen Container aus.
+- Die `.dockerignore` schließt lokale Zugangsdaten, Datenbanken und Entwicklungsumgebungen vom Build aus.
+- Der Container lässt sich lokal starten. Einzel- und Mehrfachanalyse sowie Speichern, Öffnen und Löschen funktionieren. Der bisherige lokale Start ohne Docker bleibt möglich.
+
+**Meilenstein 2 – Railway-Deployment prüfen**
+
+- Railway baut das Image aus dem GitHub-Repository. Die Anwendung lauscht auf `0.0.0.0` am Port aus `PORT`. Zugangsdaten werden über Railway-Variablen bereitgestellt.
+- SQLite verwendet `DATABASE_PATH=/data/archive.sqlite3` auf einem unter `/data` eingebundenen Volume. Nach einem erneuten Deployment lässt sich ein gespeicherter Steckbrief ohne erneute Analyse öffnen. Ein gelöschter Steckbrief bleibt entfernt.
+- Vor der öffentlichen Freigabe werden Zugriffsschutz und Anfragelimits geprüft. Über die HTTPS-Domain lassen sich Frontend, Analyse und Archiv gemeinsam nutzen.
+
+### Schritt 11 – Optional · Offen
 
 Die Ergebnisübersicht lässt sich als CSV und JSON exportieren. Beide Dateien enthalten für jedes angezeigte Repository mindestens den Namen, die URL, die Hauptsprache, die Technologien und den Analysestatus.
 

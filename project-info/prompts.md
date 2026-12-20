@@ -148,3 +148,15 @@ Schon gespeicherte Repositories beziehungsweise Steckbriefe sollen auch wieder e
 ## 2026-12-20 17:40:42
 
 Setze nun Punkt 8 technisch um.
+
+## 2026-12-20 17:52:36
+
+ich möchte diese projekt per Docker auf [https://railway.com/](https://railway.com/) bringen. was sind die ersten Schritte?
+
+## 2026-12-20 17:54:50
+
+ja punkt 10
+
+## 2026-12-20 17:55:35
+
+Meilenstein 2 – Railway
