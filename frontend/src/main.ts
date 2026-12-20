@@ -141,7 +141,7 @@ function render(preview: RepositoryPreviewResponse) {
   return [overview, analysis, tree];
 }
 
-interface Match { name: string; url: string }
+interface Match { name: string; url: string; created_at: string | null; updated_at: string | null }
 
 const prefix = document.querySelector<HTMLInputElement>('#prefix')!;
 const filter = document.querySelector<HTMLElement>('#filter')!;
@@ -205,6 +205,16 @@ function choose(matches: Match[]) {
   }
   status.textContent = matches.length + ' Treffer gefunden.';
   const panel = section('Repositories auswählen');
+  const sortLabel = element('label', 'Sortieren nach');
+  sortLabel.className = 'sorting';
+  const sort = element('select');
+  for (const [value, title] of [
+    ['name-asc', 'Name · A–Z'], ['name-desc', 'Name · Z–A'],
+    ['created_at-desc', 'Erstellt · neueste zuerst'], ['created_at-asc', 'Erstellt · älteste zuerst'],
+    ['updated_at-desc', 'Aktualisiert · neueste zuerst'], ['updated_at-asc', 'Aktualisiert · älteste zuerst'],
+  ]) sort.add(new Option(title, value));
+  sortLabel.append(sort);
+  panel.append(sortLabel);
   const all = checkbox();
   const toggle = element('label');
   toggle.append(all, 'Alle auswählen');
@@ -214,10 +224,34 @@ function choose(matches: Match[]) {
   const rows = matches.map(match => {
     const box = checkbox();
     const label = element('label');
-    label.append(box, match.name);
-    options.append(label);
-    return { box, match };
+    const date = element('small');
+    label.append(box, element('span', match.name), date);
+    return { box, match, label, date };
   });
+  const names = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+  const dates = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+  function reorder() {
+    const direction = sort.value.endsWith('-asc') ? 1 : -1;
+    const byName = sort.value.startsWith('name-');
+    const field = sort.value.startsWith('created_at-') ? 'created_at' : 'updated_at';
+    const title = field === 'created_at' ? 'Erstellt' : 'Aktualisiert';
+    const timestamp = (match: Match) => Date.parse(match[field] ?? '');
+    rows.sort(({ match: a }, { match: b }) => {
+      const byTitle = names.compare(a.name, b.name);
+      if (byName) return direction * byTitle;
+      const x = timestamp(a), y = timestamp(b);
+      if (Number.isNaN(x) !== Number.isNaN(y)) return Number.isNaN(x) ? 1 : -1;
+      return direction * (x - y) || byTitle;
+    });
+    for (const { match, date } of rows) {
+      const time = timestamp(match);
+      date.textContent = title + ' · ' + (Number.isNaN(time) ? 'unbekannt' : dates.format(time));
+    }
+    options.replaceChildren(...rows.map(row => row.label));
+    options.scrollTop = 0;
+  }
+  sort.onchange = reorder;
+  reorder();
   function selected() {
     return rows.filter(row => row.box.checked).map(row => row.match);
   }

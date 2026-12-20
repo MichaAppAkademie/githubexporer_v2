@@ -11,7 +11,8 @@ ORG = "https://github.com/example"
 
 
 def repo(identifier, name, visibility="public"):
-    return {"id": identifier, "name": name, "visibility": visibility, "html_url": f"{ORG}/{name}"}
+    return {"id": identifier, "name": name, "visibility": visibility, "html_url": f"{ORG}/{name}",
+            "created_at": "2024-01-01T00:00:00Z", "updated_at": "2026-02-01T00:00:00Z"}
 
 
 class DiscoveryTests(unittest.TestCase):
@@ -55,3 +56,6 @@ class DiscoveryTests(unittest.TestCase):
                 result = self.client.post("/api/repositories/discover", json={"url": ORG, "prefix": prefix})
             self.assertEqual(pages, ["1", "2"])
             self.assertEqual([item["name"] for item in result.json()], expected)
+            for item in result.json():
+                self.assertEqual(item["created_at"], "2024-01-01T00:00:00Z")
+                self.assertEqual(item["updated_at"], "2026-02-01T00:00:00Z")

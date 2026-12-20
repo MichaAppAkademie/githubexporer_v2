@@ -12,6 +12,8 @@ class DiscoveryRequest(RepositoryRequest):
 
 class RepositoryMatch(RepositoryRequest):
     name: str
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 class ProjectFile(BaseModel):

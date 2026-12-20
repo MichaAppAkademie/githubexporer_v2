@@ -75,6 +75,13 @@ small { color: #b9c7dc; line-height: 1.6; }
 input[type=checkbox] { flex: none; width: 1.15rem; min-height: 1.15rem; accent-color: #9cd4ff; }
 .options { max-height: 45vh; overflow: auto; margin: .5rem 0; }
 .options label { font-weight: 400; }
+.sorting { flex-wrap: wrap; }
+.sorting select { max-width: 100%; padding: .55rem; font: inherit; color: inherit; background: #101725; border: 1px solid #667995; border-radius: .5rem; }
+.options small { margin-left: auto; white-space: nowrap; }
+@media (max-width: 600px) {
+  #result .options label { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; }
+  .options small { grid-column: 2; margin-left: 0; }
+}
 .options label, .repo { border-top: 1px solid #35455e; }
 #result button:disabled { cursor: not-allowed; }
 progress { width: 100%; accent-color: #9cd4ff; margin-bottom: 1rem; }

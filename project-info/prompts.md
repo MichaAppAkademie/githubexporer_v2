@@ -160,3 +160,22 @@ ja punkt 10
 ## 2026-12-20 17:55:35
 
 Meilenstein 2 – Railway
+
+## 2026-12-20 22:15:07
+
+ich habe bei railway unter volume /data eingetragen
+
+## 2026-12-20 22:29:51
+
+wir haben bei unseren repositories diese Reihenfolge:
+
+\
+ols-cc-009-mongodbols-fs-007-fileconverter_progressols-fs-007-fileconverter_startols-fs-008-voucher-app-testingols-fs-009-CityExplorerols-fs-010-spec-driven-gools-fs-011-go-learningols-fs-012-n8n-webmonitorols-fs-013-music-streaming-explorerols-fs-014-githubexplorerols-fs-015-rust-learningols-fs-015-rust-todools-fs-016-rust-codeassistentols-fs-016-rust-codeassistent-mainols-fs-017-Projektstrukturols-git-testols-sp-007-designpatternols-sp-016-Rust-Codeassistent-Prototyp
+
+Die Analyse sendet Markdown-Auszüge an OpenAI und kann Kosten verursachen.
+
+**2 Repositories analysieren** &#x20;
+
+
+
+- ich würde gern nach eine sortierung nach name und datum anbieten

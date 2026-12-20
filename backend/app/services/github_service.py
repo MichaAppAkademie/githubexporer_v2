@@ -104,7 +104,10 @@ async def discover_repositories(url: str, prefix: str) -> list[RepositoryMatch]:
             for item in response.json():
                 name = item["name"]
                 if item["visibility"] == "public" and (not prefixes or name.casefold().startswith(prefixes)):
-                    matches[item["id"]] = RepositoryMatch(name=name, url=item["html_url"])
+                    matches[item["id"]] = RepositoryMatch(
+                        name=name, url=item["html_url"],
+                        created_at=item.get("created_at"), updated_at=item.get("updated_at"),
+                    )
             if "next" not in response.links:
                 break
             page += 1
