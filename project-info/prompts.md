@@ -1,0 +1,134 @@
+## 2026-11-24 09:44:30 +01:00
+
+Erster Test-Prompt
+
+## 2026-11-25 12:28:42 +01:00
+
+prüfe Funktion:get_repo_metadata
+
+
+## 2026-11-25 12:30:42 +01:00
+
+korrigiere
+
+## 2026-11-25 14:24:58 +01:00
+
+Ergänze die readme.md um wesentliche Informationen für Installation, Start, Stopp der Anwendung, Backend-Informationen, Pfade, Aufruf-URL und Swagger Aufruf.
+
+## 2026-11-26 12:14:52
+
+implementiere get_project_manifest_files
+siehe: Kommentar "Prompt:"
+
+## 2026-11-27 11:45:09 +01:00
+
+Implementiere analyze_documentation. Lese den Kommentar:# Codex-Prompt und führe aus
+
+## 2026-11-27 11:59:21 +01:00
+
+```json
+{
+  "detail": "Ollama konnte keine gültige Dokumentationsanalyse liefern."
+}
+```
+
+## 2026-11-27 12:10:49 +01:00
+
+Implementiere ein erstes Frontend für unseren GitHub Repository Analyzer. Verwende das vorhandene TypeScript-/Vite-Frontend. Falls noch keines existiert, lege unter frontend/ ein schlankes Vite-Projekt mit TypeScript an.
+
+
+
+Nutzerablauf
+
+- Zeige ein Eingabefeld für eine GitHub-Repository-URL und den Button „Repository analysieren“. Das Formular soll auch per Enter absendbar sein.
+- Sende POST /api/repositories/preview mit JSON { "url": "" }.
+- Zeige beim Laden einen Status und verhindere doppelte Anfragen.
+
+Ergebnis
+
+- Zeige Owner, Repository-Name, Beschreibung, GitHub-Link und Sprachen.
+- Zeige unter „Dokumentationsanalyse“ die vom Backend gelieferten Inhalte und Belegpfade. Wenn documentation null ist, zeige „Keine Analyse verfügbar“ und stelle die übrige Vorschau weiterhin dar.
+- Baue aus repository_tree.entries einen aufklappbaren Datei- und Ordnerbaum. Zeige bei truncated=true einen Hinweis auf den Teilbaum. Wenn repository_tree fehlt, zeige „Dateibaum nicht verfügbar“.
+
+Integration und Prüfung
+
+- Lies RepositoryPreviewResponse und die zugehörigen Pydantic-Modelle im Backend. Verwende deren tatsächliche Feldnamen für die TypeScript-Typen.
+- Verwende für lokale API-Aufrufe den vorhandenen Vite-Proxy oder ergänze einen Proxy für /api zum FastAPI-Backend.
+- Zeige bei API-Fehlern eine verständliche Meldung und behalte die eingegebene URL bei.
+- Führe den Frontend-Build aus. Prüfe den Ablauf mit dem Music Streaming Explorer, sofern das Backend erreichbar ist: [https://github.com/App-Akademie-Students/ols-fs-013-music-streaming-explorer](https://github.com/App-Akademie-Students/ols-fs-013-music-streaming-explorer)
+
+## 2026-11-27 12:22:04 +01:00
+
+Failed to fetch repository data from GitHub.
+
+## 2026-11-27 12:34:33 +01:00
+
+erstell unter backlog/ eine backlog.md mit einer Übersicht aller Anforderungen und done-Markierung
+
+## 2026-11-27 12:36:01 +01:00
+
+passe die readme.md an, um start Backend/Fronten Instruktionen
+
+## 2026-12-20 14:00
+
+start app
+
+## 2026-12-20 14:58:00
+
+Dat des begjind.
+## 2026-12-20 15:01:03
+
+starte Backend und Frontend.
+
+## 2026-12-20 15:06:11
+
+Für die zweite Version des GitHub Explorers ist zunächst geplant, dass das lokale Modell ersetzt wird durch OpenAI Key.
+
+## 2026-12-20 15:19:17
+
+Modifiziere die .env-Datei um eine Variable OpenAI API Key und verwende dann den Wert im Code.
+
+## 2026-12-20 15:20:47
+
+Teste jetzt das Programm mit dem eingetragenen API-Key.
+
+## 2026-12-20 15:25:10
+
+wiederhole
+
+## 2026-12-20 15:28:28
+
+Im nächsten Step möchte ich die Anwendung so modifizieren, dass eine Organisation beziehungsweise Repositories als Link angegeben werden kann und mehrere Repositories ausgewertet werden, die einen bestimmten Prefix im Ordnernamen haben. Mache mir dazu Vorschläge.
+
+## 2026-12-20 15:30:52
+
+Dokumentiere die empfohlene Entwicklungsreihenfolge in einer requirements_v2.md
+
+## 2026-12-20 15:32:07
+
+Implementiere jetzt Schritt 1 bis 6.
+
+## 2026-12-20 15:35:58
+
+starte die app
+
+## 2026-12-20 15:37:18
+
+Das Frontend zeigt noch GitHub URL mit einer Beispiel-URL Repository und auf dem Button steht Repository analysieren. Der Benutzer weiß nicht, dass auch eine Organisation angegeben werden kann.
+
+## 2026-12-20 15:39:06
+
+Ich möchte mehrere Präfixe zulassen können.
+
+## 2026-12-20 15:47:24
+
+bei der Analyse  eines Projektes gibt es den folgenden Fehler:
+**ols-fs-010-spec-driven-go**Fehler · Die Analyse verweist auf eine Datei, die nicht als Quelle übergeben wurde.  
+
+## 2026-12-20 15:50:28
+
+Kennzeichne abgeschlossene Requirements.
+
+## 2026-12-20 15:52:49
+
+Setze jetzt Punkt sieben bis neun um.

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Explorer</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>GitHub Explorer</h1>
+        <p>Analysiere ein öffentliches Repository oder durchsuche eine GitHub-Organisation.</p>
+      </header>
+      <form aria-labelledby="url-label">
+        <label id="url-label" for="url">GitHub-URL einer Organisation oder eines Repositorys</label>
+        <div class="form-row">
+          <input id="url" name="url" type="url" placeholder="https://github.com/…" required />
+          <button type="submit">Weiter</button>
+        </div>
+        <div class="examples">
+          <small>Beispiel übernehmen</small>
+          <button type="button" data-url="https://github.com/App-Akademie-Students">Organisation</button>
+          <button type="button" data-url="https://github.com/App-Akademie-Students/ols-fs-013-music-streaming-explorer">Repository</button>
+        </div>
+        <div id="filter" hidden>
+          <label for="prefix">Repository-Präfixe (optional)</label>
+          <input id="prefix" placeholder="z. B. ols-fs-, ols-data-" aria-describedby="prefix-help" />
+          <small id="prefix-help">Trenne mehrere Präfixe mit Kommas. Ein passendes Präfix genügt. Lass das Feld leer, um alle öffentlichen Repositories zu finden.</small>
+        </div>
+      </form>
+      <details id="archive">
+        <summary>Gespeicherte Steckbriefe</summary>
+        <p>Erfolgreiche Analysen werden lokal gespeichert. Das Öffnen verwendet keine GitHub- oder OpenAI-Anfragen.</p>
+        <div id="entries"></div>
+      </details>
+      <p id="status" role="status"></p>
+      <p id="error" role="alert" hidden></p>
+      <div id="result" aria-busy="false"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
