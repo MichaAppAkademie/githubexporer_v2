@@ -22,7 +22,7 @@ Die Schritte 1 bis 6 bilden den ersten funktionsfähigen Stand. Die Suche verwen
 | Nr. | Status | Anforderung | Abnahmekriterium |
 | --- | --- | --- | --- |
 | 7 | ✅ Abgeschlossen | Fehler anzeigen und Analysen wiederholen | Nutzer sehen den Fehlergrund und können ein fehlgeschlagenes Repository erneut analysieren. Erfolgreiche Ergebnisse bleiben erhalten und lösen keine weiteren API-Aufrufe aus. |
-| 8 | ✅ Abgeschlossen | Projektsteckbriefe in SQLite speichern | Gespeicherte Steckbriefe lassen sich nach einem Neustart ohne Benutzerkonto und ohne erneute OpenAI-Anfrage öffnen. |
+| 8 | ✅ Abgeschlossen | Projektsteckbriefe gezielt speichern und löschen | Nach einer Einzel- oder Mehrfachanalyse wählen Nutzer unabhängig von der Analyseauswahl aus, welche erfolgreich analysierten Repositories sie speichern möchten. Standardmäßig ist kein Repository zum Speichern ausgewählt. Erst ein Klick auf **Auswahl speichern** legt die ausgewählten Steckbriefe in SQLite an oder aktualisiert sie. Im Archiv können Nutzer einzelne Steckbriefe dauerhaft aus SQLite löschen. Gelöschte Steckbriefe verschwinden sofort aus dem Archiv und bleiben auch nach einem Neustart entfernt. Alle übrigen Archiveinträge bleiben unverändert. Gespeicherte Steckbriefe lassen sich nach einem Neustart ohne Benutzerkonto und ohne erneute OpenAI-Anfrage öffnen. |
 | 9 | ✅ Abgeschlossen | Projektübergreifende Statistiken anzeigen | Die Übersicht zeigt die Anzahl erfolgreich analysierter Repositories sowie die Häufigkeiten von Programmiersprachen, Technologien und Themen. Fehlgeschlagene Analysen werden getrennt ausgewiesen. |
 
 ### Schritt 10 – Optional · Offen

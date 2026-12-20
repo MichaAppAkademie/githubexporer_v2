@@ -175,19 +175,15 @@ function setBusy(value: boolean) {
   result.setAttribute('aria-busy', String(value));
 }
 
-async function request<T>(action: string, url?: string, extra = {}): Promise<T> {
-  const response = await fetch('/api/repositories/' + action, url === undefined ? {} : {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url, ...extra }),
+async function request<T>(action: string, payload?: unknown, method = payload === undefined ? 'GET' : 'POST'): Promise<T> {
+  const response = await fetch('/api/repositories/' + action, {
+    method,
+    headers: payload === undefined ? {} : { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
   });
   const body = await response.json().catch(() => null);
   if (!response.ok || !body) {
     throw new Error(typeof body?.detail === 'string' ? body.detail : 'Anfrage fehlgeschlagen (HTTP ' + response.status + ').');
-  }
-  if (response.headers.get("X-Archive-Status") === "failed") {
-    error.textContent = "Mindestens ein Steckbrief konnte nicht lokal gespeichert werden.";
-    error.hidden = false;
   }
   return body;
 }
@@ -247,11 +243,59 @@ const archive = document.querySelector<HTMLDetailsElement>('#archive')!;
 const entries = document.querySelector<HTMLElement>('#entries')!;
 interface ArchiveEntry { id: number; name: string; saved_at: string }
 
+function saveSelection() {
+  const controls = element('div');
+  const save = element('button', 'Auswahl speichern');
+  const feedback = element('p');
+  feedback.setAttribute('role', 'status');
+  controls.append(save, feedback);
+  save.disabled = true;
+  const options = new Map<HTMLInputElement, RepositoryPreviewResponse>();
+
+  function update() {
+    save.disabled = ![...options.keys()].some(box => box.checked);
+  }
+
+  function option(data: RepositoryPreviewResponse) {
+    const box = checkbox();
+    options.set(box, data);
+    box.onchange = () => {
+      feedback.textContent = '';
+      update();
+    };
+    const label = element('label');
+    label.append(box, data.owner + '/' + data.repo + ' zum Speichern auswählen');
+    return label;
+  }
+
+  save.onclick = async () => {
+    const selected = [...options].filter(([box]) => box.checked);
+    save.disabled = true;
+    for (const box of options.keys()) box.disabled = true;
+    feedback.textContent = 'Auswahl wird gespeichert …';
+    try {
+      await request('archive', selected.map(([, data]) => data));
+      for (const [box] of selected) box.checked = false;
+      feedback.textContent = selected.length === 1 ? 'Ein Steckbrief gespeichert.' : selected.length + ' Steckbriefe gespeichert.';
+      await refreshArchive();
+    } catch (reason) {
+      feedback.textContent = message(reason);
+    } finally {
+      for (const box of options.keys()) box.disabled = false;
+      update();
+    }
+  };
+  return { controls, option };
+}
+
+let archiveRevision = 0;
 async function refreshArchive() {
+  const revision = ++archiveRevision;
   if (!archive.open) return;
   entries.textContent = 'Archiv wird geladen …';
   try {
     const saved = await request<ArchiveEntry[]>('archive');
+    if (revision !== archiveRevision) return;
     entries.textContent = saved.length ? '' : 'Noch keine Steckbriefe gespeichert.';
     for (const item of saved) {
       const details = element('details');
@@ -259,7 +303,22 @@ async function refreshArchive() {
       const time = new Date(item.saved_at.replace(' ', 'T') + 'Z');
       summary.append(element('small', time.toLocaleString('de-DE')));
       const content = element('div');
-      details.append(summary, content);
+      const remove = element('button', 'Steckbrief löschen');
+      remove.className = 'delete';
+      const notice = element('span');
+      notice.setAttribute('role', 'alert');
+      remove.onclick = async () => {
+        if (!confirm(item.name + ' für alle Nutzer dauerhaft aus dem Archiv löschen?')) return;
+        remove.disabled = true;
+        try {
+          await request('archive/' + item.id, undefined, 'DELETE');
+          await refreshArchive();
+        } catch (reason) {
+          notice.textContent = message(reason);
+          remove.disabled = false;
+        }
+      };
+      details.append(summary, remove, notice, content);
       details.ontoggle = async () => {
         if (!details.open || content.childElementCount) return;
         content.textContent = 'Steckbrief wird geladen …';
@@ -273,7 +332,7 @@ async function refreshArchive() {
       entries.append(details);
     }
   } catch (reason) {
-    entries.textContent = message(reason);
+    if (revision === archiveRevision) entries.textContent = message(reason);
   }
 }
 archive.ontoggle = refreshArchive;
@@ -325,6 +384,7 @@ async function analyzeSelection(matches: Match[]) {
   progress.setAttribute('aria-label', 'Abgeschlossene Analysen');
   const stats = element('div');
   panel.append(progress, stats);
+  const selection = saveSelection();
   const successful = new Map<string, RepositoryPreviewResponse>();
   const failed = new Set<string>();
   const rows = matches.map(match => {
@@ -334,6 +394,7 @@ async function analyzeSelection(matches: Match[]) {
     panel.append(row);
     return { match, row };
   });
+  panel.append(selection.controls);
   result.replaceChildren(panel);
 
   function update() {
@@ -341,17 +402,17 @@ async function analyzeSelection(matches: Match[]) {
     stats.replaceChildren(statistics([...successful.values()], failed.size));
   }
 
-  async function run(selection: typeof rows) {
+  async function run(batch: typeof rows) {
     if (loading) return;
     setBusy(true);
     try {
-      for (const { match, row } of selection) {
+      for (const { match, row } of batch) {
         if (failed.delete(match.url)) update();
         status.textContent = progress.value + ' von ' + matches.length + ' abgeschlossen · ' + match.name;
         row.replaceChildren(element('strong', match.name), element('span', 'Wird analysiert …'));
         try {
-          const data = await request<RepositoryPreviewResponse>('preview', match.url);
-          row.replaceChildren(completed(data));
+          const data = await request<RepositoryPreviewResponse>('preview', { url: match.url });
+          row.replaceChildren(completed(data), selection.option(data));
           successful.set(match.url, data);
         } catch (reason) {
           failed.add(match.url);
@@ -366,7 +427,6 @@ async function analyzeSelection(matches: Match[]) {
         update();
       }
       status.textContent = matches.length + ' von ' + matches.length + ' bearbeitet · ' + failed.size + ' fehlgeschlagen';
-      if (archive.open) await refreshArchive();
     } finally {
       setBusy(false);
     }
@@ -381,15 +441,18 @@ form.addEventListener('submit', async event => {
   const url = input.value.trim();
   status.textContent = 'GitHub-URL wird geprüft …';
   try {
-    const target = await request<{ type: string }>('validate', url);
+    const target = await request<{ type: string }>('validate', { url });
     if (target.type === 'organization') {
       status.textContent = 'Öffentliche Repositories werden gesucht …';
-      choose(await request<Match[]>('discover', url, { prefix: prefix.value.trim() }));
+      choose(await request<Match[]>('discover', { url, prefix: prefix.value.trim() }));
     } else {
       status.textContent = 'Repository wird analysiert …';
-      result.replaceChildren(...render(await request<RepositoryPreviewResponse>('preview', url)));
+      const data = await request<RepositoryPreviewResponse>('preview', { url });
+      const selection = saveSelection();
+      const sections = render(data);
+      sections[0].prepend(selection.option(data), selection.controls);
+      result.replaceChildren(...sections);
       status.textContent = 'Analyse abgeschlossen.';
-      await refreshArchive();
     }
   } catch (reason) {
     status.textContent = '';

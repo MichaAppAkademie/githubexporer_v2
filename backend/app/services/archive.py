@@ -22,13 +22,21 @@ def connection():
         yield db
 
 
-def save(preview: RepositoryPreviewResponse):
+def save(previews: list[RepositoryPreviewResponse]):
     with connection() as db:
-        db.execute("""
+        db.executemany("""
             INSERT INTO previews (name, preview) VALUES (?, ?)
             ON CONFLICT(name) DO UPDATE SET
                 preview = excluded.preview, saved_at = CURRENT_TIMESTAMP
-        """, (f"{preview.owner}/{preview.repo}", preview.model_dump_json()))
+        """, (
+            (f"{preview.owner}/{preview.repo}", preview.model_dump_json())
+            for preview in previews
+        ))
+
+
+def delete(entry_id: int) -> bool:
+    with connection() as db:
+        return db.execute("DELETE FROM previews WHERE id = ?", (entry_id,)).rowcount == 1
 
 
 def entries():

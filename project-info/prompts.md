@@ -132,3 +132,19 @@ Kennzeichne abgeschlossene Requirements.
 ## 2026-12-20 15:52:49
 
 Setze jetzt Punkt sieben bis neun um.
+
+## 2026-12-20 17:33:04
+
+start app
+
+## 2026-12-20 17:37:23
+
+Ich möchte Punkt 8 ändern. die Anforderung SQL, speichern. Ich möchte gezielt als Benutzer Repositories auswählen können, die ich speichere.
+
+## 2026-12-20 17:40:13
+
+Schon gespeicherte Repositories beziehungsweise Steckbriefe sollen auch wieder entfernt werden können beziehungsweise aus der Datenbank gelöscht.
+
+## 2026-12-20 17:40:42
+
+Setze nun Punkt 8 technisch um.

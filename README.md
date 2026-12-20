@@ -68,7 +68,7 @@ Bei einem Fehler zeigt die Übersicht den Grund an. Nach Abschluss des Durchlauf
 
 Die Statistik zählt für jede Sprache, Technologie und jedes Thema, in wie vielen erfolgreichen Repositories der aktuellen Auswahl das Merkmal vorkommt. Jede Bezeichnung zählt pro Repository höchstens einmal. Fehler werden separat gezählt.
 
-Das Backend speichert nach jeder erfolgreichen Einzel- oder Mehrfachanalyse den neuesten Steckbrief je Repository in `backend/archive.sqlite3`. Öffne **Gespeicherte Steckbriefe** und wähle einen Eintrag, um ihn ohne externe API-Aufrufe zu lesen. Das Archiv ist für alle Nutzer derselben Backend-Instanz sichtbar. Es enthält auch die geladenen Projektdateien und ist von Git ausgeschlossen.
+Markiere nach der Einzel- oder Mehrfachanalyse die gewünschten Steckbriefe und klicke auf **Auswahl speichern**. Standardmäßig ist nichts markiert. Nur die ausgewählten Steckbriefe werden in `backend/archive.sqlite3` angelegt oder aktualisiert. Öffne **Gespeicherte Steckbriefe** und wähle einen Eintrag, um ihn ohne externe API-Aufrufe zu lesen. Das Archiv ist für alle Nutzer derselben Backend-Instanz sichtbar. Über **Steckbrief löschen** und die anschließende Bestätigung entfernst du den aufgeklappten Eintrag dauerhaft für alle Nutzer. Das Repository auf GitHub bleibt unverändert. Es enthält auch die geladenen Projektdateien und ist von Git ausgeschlossen.
 
 ## Backend und API
 
@@ -79,6 +79,8 @@ Das Backend verwendet FastAPI mit Uvicorn. Pydantic definiert die Datenmodelle. 
 | `GET /` | Gibt die Statusmeldung `GitHub Explorer API` als JSON zurück. |
 | `POST /api/repositories/validate` | Prüft das URL-Format und liefert `type`, `owner` und bei Repository-Links zusätzlich `repo`. |
 | `POST /api/repositories/discover` | Liefert für eine Organisations-URL (`url`) und optionale, kommagetrennte Präfixe (`prefix`) die öffentlichen Treffer mit Name und URL. |
+| `POST /api/repositories/archive` | Speichert eine nicht leere Liste von Steckbriefen in einer Transaktion. |
+| `DELETE /api/repositories/archive/{entry_id}` | Löscht den angegebenen Steckbrief aus SQLite. |
 | `GET /api/repositories/archive` | Listet gespeicherte Steckbriefe mit ID und Speicherzeit in UTC auf. |
 | `GET /api/repositories/archive/{entry_id}` | Öffnet einen gespeicherten Steckbrief aus SQLite. |
 | `POST /api/repositories/preview` | Liefert die Repository-Vorschau mit Metadaten, Sprachen, Projektdateien, Dokumentationsanalyse und Dateibaum. |

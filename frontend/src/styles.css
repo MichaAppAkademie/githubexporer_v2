@@ -94,3 +94,5 @@ progress { width: 100%; accent-color: #9cd4ff; margin-bottom: 1rem; }
 .statistics h3 { margin: 0 0 .3rem; }
 .statistics small { display: block; margin-bottom: .5rem; }
 .repo button { display: block; margin-top: .8rem; }
+
+#entries .delete { background: transparent; color: #ffb4b4; border: 1px solid currentColor; margin: .4rem .8rem .6rem 0; }

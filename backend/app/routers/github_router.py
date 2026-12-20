@@ -2,12 +2,11 @@ import sqlite3
 from contextlib import contextmanager
 
 import httpx
-from fastapi import APIRouter, HTTPException, Response
-from starlette.concurrency import run_in_threadpool
+from fastapi import APIRouter, HTTPException, Body
 from app.services import archive
 from app.schemas.github_schema import DiscoveryRequest, RepositoryMatch, RepositoryPreviewResponse, RepositoryRequest
 from app.services.exceptions import DocumentationAnalysisError, RepositoryNotFoundError
-from app.services.github_service import discover_repositories, parse_github_url, get_repo_metadata
+from app.services.github_service import discover_repositories, parse_github_url, parse_repo_url, get_repo_metadata
 
 router = APIRouter(
     prefix="/api/repositories",
@@ -71,14 +70,35 @@ async def discover(request: DiscoveryRequest) -> list[RepositoryMatch]:
 
 
 @router.post("/preview", response_model=RepositoryPreviewResponse)
-async def preview_repository(request: RepositoryRequest, response: Response) -> RepositoryPreviewResponse:
+async def preview_repository(request: RepositoryRequest) -> RepositoryPreviewResponse:
     with repository_errors():
-        preview = await get_repo_metadata(request.url)
+        return await get_repo_metadata(request.url)
+
+
+@router.post("/archive")
+def save_archive(previews: list[RepositoryPreviewResponse] = Body(min_length=1)):
+    with repository_errors():
+        for preview in previews:
+            target = parse_repo_url(preview.url)
+            if (target["repo"].lower() != preview.repo.lower()
+                    or target["owner"].lower() != preview.owner.lower()):
+                raise HTTPException(422, "Repository und GitHub-URL stimmen nicht überein.")
     try:
-        await run_in_threadpool(archive.save, preview)
-    except sqlite3.Error:
-        response.headers["X-Archive-Status"] = "failed"
-    return preview
+        archive.save(previews)
+    except sqlite3.Error as exc:
+        raise HTTPException(500, "Auswahl konnte nicht gespeichert werden.") from exc
+    return {"saved": len(previews)}
+
+
+@router.delete("/archive/{entry_id}")
+def delete_archive(entry_id: int):
+    try:
+        deleted = archive.delete(entry_id)
+    except sqlite3.Error as exc:
+        raise HTTPException(500, "Steckbrief konnte nicht gelöscht werden.") from exc
+    if not deleted:
+        raise HTTPException(404, "Steckbrief nicht gefunden.")
+    return {"deleted": entry_id}
 
 
 @router.get("/archive")
