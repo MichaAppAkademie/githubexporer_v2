@@ -16,9 +16,6 @@ password = os.getenv("APP_PASSWORD")
 if os.getenv("RAILWAY_ENVIRONMENT_ID"):
     if not password or not password.strip():
         raise RuntimeError("APP_PASSWORD fehlt in Railway.")
-    if (os.getenv("RAILWAY_VOLUME_MOUNT_PATH") != "/data"
-            or os.getenv("DATABASE_PATH") != "/data/archive.sqlite3"):
-        raise RuntimeError("Railway-Volume unter /data einbinden.")
 
 basic = HTTPBasic(auto_error=False)
 analysis_times: deque[float] = deque()

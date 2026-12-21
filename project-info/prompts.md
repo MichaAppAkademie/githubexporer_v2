@@ -214,3 +214,13 @@ md dateien werden nur als text dargestellt. wie kann man das ändern?
 
 bitte so umsetzen.
 
+
+## 2026-12-21 14:03:10
+
+momentan werden die repository wohl servseitig gespeichert. wäre es nicht besser lokal im localstorage zu speichern, da wir keine userverwaltung haben?
+
+
+## 2026-12-21 14:04:09
+
+ja bitte so umsetzen
+

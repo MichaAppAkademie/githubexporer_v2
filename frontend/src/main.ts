@@ -1,35 +1,8 @@
 import 'highlight.js/styles/github-dark.css';
 import './styles.css';
 
-interface ProjectFileScan {
-  files: { path: string; content: string }[];
-  incomplete: boolean;
-}
-
-interface DocumentationAnalysis {
-  summary: string;
-  topics: string[];
-  evidence_paths: string[];
-}
-
-interface RepositoryTree {
-  entries: { path: string; type: 'blob' | 'tree' | 'commit' }[];
-  truncated: boolean;
-}
-
-interface RepositoryPreviewResponse {
-  url: string;
-  owner: string;
-  repo: string;
-  description: string | null;
-  languages: Record<string, number>;
-  readme: string | null;
-  technologies: string[];
-  project_files: ProjectFileScan;
-  documentation: DocumentationAnalysis | null;
-  repository_tree?: RepositoryTree | null;
-}
-
+import { deleteEntry, exportBackup, loadEntries, matches, parseBackup, saveEntries,
+  type ArchiveEntry, type RepositoryPreviewResponse } from './archive';
 interface TreeNode {
   folder: boolean;
   file?: string;
@@ -424,7 +397,7 @@ function choose(matches: Match[]) {
 
 const archive = document.querySelector<HTMLDetailsElement>('#archive')!;
 const entries = document.querySelector<HTMLElement>('#entries')!;
-interface ArchiveEntry { id: number; name: string; saved_at: string }
+
 
 function saveSelection() {
   const controls = element('div');
@@ -457,7 +430,7 @@ function saveSelection() {
     for (const box of options.keys()) box.disabled = true;
     feedback.textContent = 'Auswahl wird gespeichert …';
     try {
-      await request('archive', selected.map(([, data]) => data));
+      await saveEntries(selected.map(([, data]) => ({ data, savedAt: new Date().toISOString() })));
       for (const [box] of selected) box.checked = false;
       feedback.textContent = selected.length === 1 ? 'Ein Steckbrief gespeichert.' : selected.length + ' Steckbriefe gespeichert.';
       await refreshArchive();
@@ -471,53 +444,110 @@ function saveSelection() {
   return { controls, option };
 }
 
+const search = document.querySelector<HTMLInputElement>('#search')!;
+const topic = document.querySelector<HTMLSelectElement>('#topic')!;
+const size = document.querySelector<HTMLElement>('#archive-size')!;
+const exportButton = document.querySelector<HTMLButtonElement>('#export')!;
+const importButton = document.querySelector<HTMLButtonElement>('#import')!;
+const backupFile = document.querySelector<HTMLInputElement>('#backup')!;
+const archiveMessage = document.querySelector<HTMLElement>('#archive-message')!;
+let saved: ArchiveEntry[] = [];
+
+function displayEntries() {
+  const filtered = saved.filter(item => matches(item.data, search.value, topic.value));
+  entries.textContent = !saved.length ? 'Noch keine Steckbriefe gespeichert.'
+    : !filtered.length ? 'Keine passenden Steckbriefe.' : '';
+  for (const { key, data, savedAt } of filtered) {
+    const name = data.owner + '/' + data.repo;
+    const details = element('details');
+    const summary = element('summary', name);
+    const info = [new Date(savedAt).toLocaleString('de-DE'), ...(data.documentation?.topics ?? [])];
+    summary.append(element('small', info.join(' · ')));
+    const content = element('div');
+    const remove = element('button', 'Steckbrief löschen');
+    remove.className = 'delete';
+    remove.onclick = async () => {
+      if (!confirm(name + ' aus diesem Browserprofil löschen?')) return;
+      remove.disabled = true;
+      try {
+        await deleteEntry(key);
+        archiveMessage.textContent = name + ' gelöscht.';
+        await refreshArchive();
+      } catch (reason) {
+        archiveMessage.textContent = message(reason);
+        remove.disabled = false;
+      }
+    };
+    details.append(summary, remove, content);
+    details.ontoggle = () => {
+      if (details.open && !content.childElementCount) content.replaceChildren(...render(data));
+    };
+    entries.append(details);
+  }
+}
+
 let archiveRevision = 0;
 async function refreshArchive() {
   const revision = ++archiveRevision;
   if (!archive.open) return;
   entries.textContent = 'Archiv wird geladen …';
+  exportButton.disabled = true;
   try {
-    const saved = await request<ArchiveEntry[]>('archive');
+    const items = await loadEntries();
     if (revision !== archiveRevision) return;
-    entries.textContent = saved.length ? '' : 'Noch keine Steckbriefe gespeichert.';
-    for (const item of saved) {
-      const details = element('details');
-      const summary = element('summary', item.name);
-      const time = new Date(item.saved_at.replace(' ', 'T') + 'Z');
-      summary.append(element('small', time.toLocaleString('de-DE')));
-      const content = element('div');
-      const remove = element('button', 'Steckbrief löschen');
-      remove.className = 'delete';
-      const notice = element('span');
-      notice.setAttribute('role', 'alert');
-      remove.onclick = async () => {
-        if (!confirm(item.name + ' für alle Nutzer dauerhaft aus dem Archiv löschen?')) return;
-        remove.disabled = true;
-        try {
-          await request('archive/' + item.id, undefined, 'DELETE');
-          await refreshArchive();
-        } catch (reason) {
-          notice.textContent = message(reason);
-          remove.disabled = false;
-        }
-      };
-      details.append(summary, remove, notice, content);
-      details.ontoggle = async () => {
-        if (!details.open || content.childElementCount) return;
-        content.textContent = 'Steckbrief wird geladen …';
-        try {
-          const data = await request<RepositoryPreviewResponse>('archive/' + item.id);
-          content.replaceChildren(...render(data));
-        } catch (reason) {
-          content.textContent = message(reason);
-        }
-      };
-      entries.append(details);
+    saved = items;
+    const topics = new Map<string, string>();
+    for (const { data } of saved) {
+      for (const name of data.documentation?.topics ?? []) topics.set(name.toLowerCase(), name);
     }
+    const selected = topic.value;
+    topic.replaceChildren(new Option('Alle Themen', ''));
+    for (const [key, name] of [...topics].sort(([a], [b]) => a.localeCompare(b, 'de'))) {
+      topic.add(new Option(name, key));
+    }
+    topic.value = topics.has(selected) ? selected : '';
+    const bytes = new Blob([exportBackup(saved)]).size;
+    size.textContent = saved.length + ' Einträge · ' + formatter.format(Math.ceil(bytes / 1024)) + ' KiB (JSON)';
+    exportButton.disabled = !saved.length;
+    displayEntries();
   } catch (reason) {
-    if (revision === archiveRevision) entries.textContent = message(reason);
+    if (revision === archiveRevision) entries.textContent = 'Lokales Archiv nicht verfügbar. ' + message(reason);
   }
 }
+
+exportButton.onclick = async () => {
+  try {
+    const file = new Blob([exportBackup(await loadEntries())], { type: 'application/json' });
+    const link = element('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'github-explorer-' + new Date().toISOString().slice(0, 10) + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    archiveMessage.textContent = 'Export des gesamten Archivs gestartet.';
+  } catch (reason) { archiveMessage.textContent = message(reason); }
+};
+importButton.onclick = () => backupFile.click();
+backupFile.onchange = async () => {
+  const file = backupFile.files?.[0];
+  if (!file) return;
+  backupFile.value = '';
+  importButton.disabled = true;
+  try {
+    const items = parseBackup(await file.text());
+    if (!items.length) {
+      archiveMessage.textContent = 'Die Datei enthält keine Steckbriefe.';
+      return;
+    }
+    if (!confirm(items.length + ' Steckbriefe importieren? Bestehende Einträge mit gleichem Owner und Repository werden ersetzt.')) return;
+    await saveEntries(items);
+    search.value = topic.value = '';
+    archiveMessage.textContent = 'Import abgeschlossen.';
+    await refreshArchive();
+  } catch (reason) {
+    archiveMessage.textContent = message(reason);
+  } finally { importButton.disabled = false; }
+};
+search.oninput = topic.onchange = displayEntries;
 archive.ontoggle = refreshArchive;
 
 function statistics(data: RepositoryPreviewResponse[], failed: number) {

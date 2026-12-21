@@ -19,3 +19,4 @@ dist/
 
 # Local repository archive
 /backend/archive.sqlite3*
+/github-explorer-*.json

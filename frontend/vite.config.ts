@@ -13,7 +13,7 @@ if (process.platform === 'win32' && realpathSync(process.cwd()) === root) {
 
 export default defineConfig({
   root,
-  optimizeDeps: { include: ['highlight.js/lib/common', 'marked', 'dompurify', 'mermaid'] },
+  optimizeDeps: { include: ['highlight.js/lib/common', 'idb', 'zod', 'marked', 'dompurify', 'mermaid'] },
   server: { proxy },
   preview: { proxy },
 });

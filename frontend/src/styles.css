@@ -165,3 +165,9 @@ progress { width: 100%; accent-color: #9cd4ff; margin-bottom: 1rem; }
 .markdown code { font: .9rem/1.55 Consolas, monospace; background: #202c41; padding: .1rem .3rem; border-radius: .25rem; }
 .markdown pre { display: block; width: auto; overflow: auto; background: #141d2a; padding: .8rem; border-radius: .4rem; }
 .markdown pre code { background: transparent; padding: 0; }
+
+.archive-tools { align-items: center; margin: 1rem 0; }
+.archive-tools small { margin-right: auto; color: #b9c7dc; }
+#topic { max-width: 100%; padding: .6rem; font: inherit; border-radius: .5rem; background: #101725; }
+#archive-message:empty { display: none; }
+#entries > details > summary small { overflow-wrap: anywhere; }

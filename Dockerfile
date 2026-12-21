@@ -11,6 +11,5 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
 COPY --from=build /frontend/dist ./dist
-ENV STATIC_DIR=/srv/dist DATABASE_PATH=/data/archive.sqlite3
-RUN mkdir -p /data
+ENV STATIC_DIR=/srv/dist
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

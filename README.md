@@ -33,15 +33,15 @@ Für einen lokalen Test mit Docker Desktop im Projektstamm ausführen.
 
 ```powershell
 docker build -t github-explorer .
-docker run --rm -p 127.0.0.1:8000:8000 --env-file backend/.env -v explorer-data:/data github-explorer
+docker run --rm -p 127.0.0.1:8000:8000 --env-file backend/.env github-explorer
 ```
 
-Unter http://127.0.0.1:8000/ liefert FastAPI das gebaute Frontend aus. Das Volume startet mit einem eigenen Archiv. Die lokale Datenbank wird nicht mitkopiert.
+Unter http://127.0.0.1:8000/ liefert FastAPI das gebaute Frontend aus. Steckbriefe bleiben im jeweiligen Browserprofil.
 
 1. In Railway das GitHub-Repository mit dem Projektstamm als Build-Verzeichnis verbinden. Dockerfile und railway.toml müssen im gewählten Branch vorhanden sein. Den Startbefehl aus dem Image verwenden.
-2. Ein Volume unter `/data` einbinden. Eine Instanz verwenden. Das Image setzt `DATABASE_PATH=/data/archive.sqlite3`. Railway stellt `PORT` bereit.
-3. In Railway `APP_PASSWORD` (langes zufälliges ASCII-Passwort) und `OPENAI_API_KEY` als geheime Variablen setzen. Optional `GITHUB_TOKEN` und `OPENAI_MODEL` ergänzen. Der Start auf Railway setzt Passwort und Volume voraus.
-4. Nach erfolgreichem Healthcheck unter `/health` eine HTTPS-Domain erstellen. Ohne Anmeldung müssen Startseite und API HTTP 401 liefern. Mit Benutzername `explorer` und dem gesetzten Passwort anmelden. Alle angemeldeten Nutzer können gemeinsam gespeicherte Einträge löschen. Bei aktivem Passwort sind pro Prozess insgesamt 30 Analyseanfragen je 60 Sekunden erlaubt. Ein Neustart setzt den Zähler zurück.
+2. Für das Archiv wird kein Volume benötigt. Railway stellt `PORT` bereit.
+3. In Railway `APP_PASSWORD` (langes zufälliges ASCII-Passwort) und `OPENAI_API_KEY` als geheime Variablen setzen. Optional `GITHUB_TOKEN` und `OPENAI_MODEL` ergänzen. Der Start auf Railway setzt ein Passwort voraus.
+4. Nach erfolgreichem Healthcheck unter `/health` eine HTTPS-Domain erstellen. Ohne Anmeldung müssen Startseite und API HTTP 401 liefern. Mit Benutzername `explorer` und dem gesetzten Passwort anmelden. Jedes Browserprofil hat sein eigenes Archiv. Bei aktivem Passwort sind pro Prozess insgesamt 30 Analyseanfragen je 60 Sekunden erlaubt. Ein Neustart setzt den Zähler zurück.
 5. Zwei Teststeckbriefe speichern und einen löschen. Erneut deployen und prüfen, dass nur der verbliebene Steckbrief ohne erneute Analyse geöffnet werden kann.
 
 ## Anwendung starten und stoppen
@@ -85,7 +85,19 @@ Bei einem Fehler zeigt die Übersicht den Grund an. Nach Abschluss des Durchlauf
 
 Die Statistik zählt für jede Sprache, Technologie und jedes Thema, in wie vielen erfolgreichen Repositories der aktuellen Auswahl das Merkmal vorkommt. Jede Bezeichnung zählt pro Repository höchstens einmal. Fehler werden separat gezählt.
 
-Markiere nach der Einzel- oder Mehrfachanalyse die gewünschten Steckbriefe und klicke auf **Auswahl speichern**. Standardmäßig ist nichts markiert. Nur die ausgewählten Steckbriefe werden in `backend/archive.sqlite3` angelegt oder aktualisiert. Öffne **Gespeicherte Steckbriefe** und wähle einen Eintrag, um ihn ohne externe API-Aufrufe zu lesen. Das Archiv ist für alle Nutzer derselben Backend-Instanz sichtbar. Über **Steckbrief löschen** und die anschließende Bestätigung entfernst du den aufgeklappten Eintrag dauerhaft für alle Nutzer. Das Repository auf GitHub bleibt unverändert. Es enthält auch die geladenen Projektdateien und ist von Git ausgeschlossen.
+Markiere nach der Einzel- oder Mehrfachanalyse die gewünschten Steckbriefe und klicke auf **Auswahl speichern**. **Mein Archiv** speichert sie mit Projektdateien und Dateibaum in IndexedDB. Erneutes Speichern aktualisiert denselben Eintrag anhand von Owner und Repository unabhängig von Groß- und Kleinschreibung. Suche und Themenfilter lassen sich kombinieren. Das Öffnen eines Steckbriefs benötigt keine neue Analyse. Ein Klick auf eine Datei lädt ihren aktuellen Inhalt von GitHub.
+
+Das Archiv gilt pro Browserprofil und Adresse (Protokoll, Host und Port). Wer dasselbe Profil nutzt, sieht dieselben Daten. Beim Löschen der Websitedaten oder Schließen privater Sitzungen kann das Archiv verloren gehen. **JSON exportieren** sichert alle Einträge unabhängig vom Filter. Die angezeigte Größe bezieht sich auf diese Datei. **JSON importieren** führt Archive zusammen und ersetzt nach Bestätigung gleichnamige Einträge. Andere Einträge bleiben erhalten.
+
+### Vorhandenes SQLite-Archiv übernehmen
+
+Eine vorhandene Datenbank zuerst sichern. Bei einem bisherigen Railway-Deployment die Datenbank vor dem Entfernen des Volumes herunterladen. Lokal aus dem Projektstamm ausführen:
+
+```powershell
+./backend/.venv/Scripts/python.exe backend/export_archive.py backend/archive.sqlite3 github-explorer-alt.json
+```
+
+Der Export öffnet SQLite schreibgeschützt und überschreibt keine Zieldatei. Die JSON-Datei im gewünschten Browserprofil unter **Mein Archiv** importieren. Die App übernimmt keine gemeinsamen Daten automatisch.
 
 ## Backend und API
 
@@ -96,10 +108,6 @@ Das Backend verwendet FastAPI mit Uvicorn. Pydantic definiert die Datenmodelle. 
 | `GET /` | Gibt die Statusmeldung `GitHub Explorer API` als JSON zurück. |
 | `POST /api/repositories/validate` | Prüft das URL-Format und liefert `type`, `owner` und bei Repository-Links zusätzlich `repo`. |
 | `POST /api/repositories/discover` | Liefert für eine Organisations-URL (`url`) und optionale, kommagetrennte Präfixe (`prefix`) die öffentlichen Treffer mit Name und URL. |
-| `POST /api/repositories/archive` | Speichert eine nicht leere Liste von Steckbriefen in einer Transaktion. |
-| `DELETE /api/repositories/archive/{entry_id}` | Löscht den angegebenen Steckbrief aus SQLite. |
-| `GET /api/repositories/archive` | Listet gespeicherte Steckbriefe mit ID und Speicherzeit in UTC auf. |
-| `GET /api/repositories/archive/{entry_id}` | Öffnet einen gespeicherten Steckbrief aus SQLite. |
 | `POST /api/repositories/preview` | Liefert die Repository-Vorschau mit Metadaten, Sprachen, Projektdateien, Dokumentationsanalyse und Dateibaum. |
 
 Öffne in Swagger UI den Endpunkt `POST /api/repositories/preview` und klicke auf **Try it out**. Füge den folgenden Anfragebody ein und klicke auf **Execute**.

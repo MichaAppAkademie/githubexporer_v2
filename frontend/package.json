@@ -9,13 +9,16 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^5.9.3",
     "vite": "^7.3.0"
   },
   "dependencies": {
     "dompurify": "^3.5.2",
     "highlight.js": "^11.13.0",
+    "idb": "^8.0.4",
     "marked": "^18.4.2",
-    "mermaid": "^13.0.0"
+    "mermaid": "^13.0.0",
+    "zod": "^4.6.7"
   }
 }

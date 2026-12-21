@@ -12,7 +12,7 @@ class DeploymentTests(unittest.TestCase):
         with patch.object(main, "password", "test"), TestClient(main.app) as client:
             self.assertEqual(client.get("/health").status_code, 200)
             self.assertEqual(client.get("/").status_code, 401)
-            self.assertEqual(client.delete("/api/repositories/archive/1").status_code, 401)
+            self.assertEqual(client.get("/api/repositories/file").status_code, 401)
             self.assertEqual(client.get("/", headers={"Authorization": "Basic !"}).status_code, 401)
             self.assertEqual(client.get("/", auth=("explorer", "test")).status_code, 200)
 

@@ -29,8 +29,19 @@
         </div>
       </form>
       <details id="archive">
-        <summary>Gespeicherte Steckbriefe</summary>
-        <p>Nur ausdrücklich gespeicherte Steckbriefe erscheinen hier. Das Archiv ist für alle Nutzer dieser App gemeinsam. Das Öffnen verwendet keine GitHub- oder OpenAI-Anfragen.</p>
+        <summary>Mein Archiv</summary>
+        <p>Nur in diesem Browserprofil unter dieser Adresse gespeichert. Sichere dein Archiv vor dem Löschen der Browserdaten als JSON.</p>
+        <div class="form-row">
+          <input type="search" id="search" aria-label="Archiv durchsuchen" placeholder="Name, Beschreibung, Technologie …">
+          <select id="topic" aria-label="Nach Thema filtern"><option value="">Alle Themen</option></select>
+        </div>
+        <div class="form-row archive-tools">
+          <small id="archive-size"></small>
+          <button id="export" disabled>JSON exportieren</button>
+          <button id="import">JSON importieren</button>
+          <input type="file" id="backup" accept=".json,application/json" hidden>
+        </div>
+        <p id="archive-message" role="status"></p>
         <div id="entries"></div>
       </details>
       <p id="status" role="status"></p>
