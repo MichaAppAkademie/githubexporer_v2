@@ -179,3 +179,8 @@ Die Analyse sendet Markdown-Auszüge an OpenAI und kann Kosten verursachen.
 
 
 - ich würde gern nach eine sortierung nach name und datum anbieten
+
+## 2026-12-21 08:54:20
+
+starte app
+
