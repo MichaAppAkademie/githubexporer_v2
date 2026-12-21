@@ -420,7 +420,13 @@ function saveSelection() {
       update();
     };
     const label = element('label');
-    label.append(box, data.owner + '/' + data.repo + ' zum Speichern auswählen');
+    const caption = element('span');
+    caption.className = 'save-caption';
+    caption.append(
+      element('strong', data.owner + '/' + data.repo),
+      element('small', 'zum Speichern auswählen'),
+    );
+    label.append(box, caption);
     return label;
   }
 
