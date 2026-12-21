@@ -171,3 +171,24 @@ progress { width: 100%; accent-color: #9cd4ff; margin-bottom: 1rem; }
 #topic { max-width: 100%; padding: .6rem; font: inherit; border-radius: .5rem; background: #101725; }
 #archive-message:empty { display: none; }
 #entries > details > summary small { overflow-wrap: anywhere; }
+
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+#release {
+  width: min(54rem, calc(100% - 2rem));
+  margin: auto auto 0;
+  padding: 1.25rem 0 1.75rem;
+  border-top: 1px solid #35455e;
+  color: #b9c7dc;
+  font-size: .85rem;
+  line-height: 1.9;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#environment {
+  margin-left: .4rem;
+  padding: .15rem .55rem;
+  border-radius: 1rem;
+  background: #193a42;
+  color: #95e9cf;
+  font-weight: 600;
+}

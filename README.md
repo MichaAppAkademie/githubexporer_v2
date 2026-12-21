@@ -128,3 +128,17 @@ Das Backend verwendet FastAPI mit Uvicorn. Pydantic definiert die Datenmodelle. 
 | `backend/app/services/github_service.py` | URL-Prüfung und GitHub-Aufrufe |
 | `backend/app/schemas/github_schema.py` | Anfrage- und Antwortmodelle |
 | `frontend/` | Weboberfläche mit TypeScript und Vite |
+
+## Version und Deployment
+
+Footer, FastAPI und `GET /api/version` verwenden die Version aus `frontend/package.json`. Bei aktiviertem Passwort gilt dieselbe Anmeldung wie für die übrige API. Für eine Veröffentlichung genau einen der folgenden Befehle im Projektstamm ausführen und beide package-Dateien einchecken. Danach das Backend neu starten oder neu deployen.
+
+| Änderung | Befehl | Beispiel ab 1.2.0 |
+| --- | --- | --- |
+| PATCH für Fehlerkorrekturen | `npm.cmd --prefix frontend version patch --no-git-tag-version` | 1.2.1 |
+| MINOR für kompatible Funktionen | `npm.cmd --prefix frontend version minor --no-git-tag-version` | 1.3.0 |
+| MAJOR für inkompatible Änderungen | `npm.cmd --prefix frontend version major --no-git-tag-version` | 2.0.0 |
+
+- `build` enthält die ersten sieben Zeichen von `RAILWAY_GIT_COMMIT_SHA`, alternativ `BUILD_SHA` oder dem lokalen Git-Commit beim Serverstart. Ohne Git-Informationen ist der Wert `null`. Für Docker lokal mit `docker build --build-arg BUILD_SHA=$(git rev-parse HEAD) -t github-explorer .` bauen.
+- `environment` verwendet `APP_ENV` oder `RAILWAY_ENVIRONMENT_NAME`. Standard ist Development, bei gesetztem `STATIC_DIR` Production.
+- `deployed_at` kommt aus `DEPLOYED_AT`. Beim Deployment optional den jeweiligen ISO-Zeitpunkt mit Zeitzone übergeben, z. B. `2026-12-21T13:45:00+01:00`. Ohne diese Angabe ist der Wert `null` und der Footer zeigt den Serverstart (`started_at`). Die Anzeige verwendet Europe/Berlin.

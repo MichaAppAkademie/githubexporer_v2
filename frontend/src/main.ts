@@ -675,3 +675,24 @@ form.addEventListener('submit', async event => {
     setBusy(false);
   }
 });
+
+async function showVersion() {
+  const version = document.querySelector<HTMLElement>('#version')!;
+  try {
+    const response = await fetch('/api/version', { cache: 'no-store' });
+    if (!response.ok) throw new Error();
+    const info = await response.json();
+    const date = new Intl.DateTimeFormat('de-DE', {
+      timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short',
+    }).format(new Date(info.deployed_at ?? info.started_at));
+    version.textContent = 'Version ' + info.version + ' · Build ' + (info.build ?? 'unbekannt');
+    const environment = document.querySelector<HTMLElement>('#environment')!;
+    environment.textContent = info.environment;
+    environment.hidden = false;
+    document.querySelector('#deployment')!.textContent =
+      (info.deployed_at ? 'Deployment: ' : 'Serverstart: ') + date + ' Uhr';
+  } catch {
+    version.textContent = 'Versionsinformationen nicht verfügbar';
+  }
+}
+void showVersion();

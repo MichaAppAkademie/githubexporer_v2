@@ -224,3 +224,36 @@ momentan werden die repository wohl servseitig gespeichert. wäre es nicht besse
 
 ja bitte so umsetzen
 
+
+## 2026-12-21 14:45:23
+
+ich möchte im Footer eine Versionsnummer anzeigen
+
+Version 1.2.0 · Build a7c9f21Production\
+Deployment: 21.12.2026, 13:45 Uhr
+
+
+
+dazu möchte ich eine&#x20;
+
+## **2. Semantic Versioning verwenden**
+
+Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH` vergeben.
+
+| Version | Bedeutung                        |
+| ------- | -------------------------------- |
+| `1.0.0` | Erste reguläre Version           |
+| `1.0.1` | Fehlerkorrektur                  |
+| `1.1.0` | Neue Funktion                    |
+| `2.0.0` | Nicht abwärtskompatible Änderung |
+
+zusätzlich einen REST-Endpunkt implementieren:
+```http
+GET /api/version
+```
+
+
+## 2026-12-21 14:48:22
+
+git add, commit and push
+

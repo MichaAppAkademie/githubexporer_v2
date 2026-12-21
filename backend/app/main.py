@@ -9,7 +9,10 @@ from fastapi.security import HTTPBasic
 from fastapi.staticfiles import StaticFiles
 from app.routers.github_router import router as github_router
 
-app = FastAPI()
+from app.version import VersionInfo, version_info
+
+release = version_info()
+app = FastAPI(version=release.version)
 app.include_router(github_router)
 
 password = os.getenv("APP_PASSWORD")
@@ -42,6 +45,11 @@ async def protect_service(request: Request, call_next):
                                     headers={"Retry-After": "60"})
             analysis_times.append(now)
     return await call_next(request)
+
+
+@app.get("/api/version")
+async def get_version() -> VersionInfo:
+    return release
 
 
 @app.get("/health")
