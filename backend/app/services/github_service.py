@@ -74,12 +74,13 @@ def parse_repo_url(url: str) -> dict[str, str]:
 
 
 def github_headers() -> dict[str, str]:
-    token = os.getenv("GITHUB_TOKEN")
-    if token is None:
-        token = dotenv_values(Path(__file__).resolve().parents[2] / ".env").get("GITHUB_TOKEN")
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if not token:
+        config = dotenv_values(Path(__file__).resolve().parents[2] / ".env")
+        token = (config.get("GITHUB_TOKEN") or "").strip()
     headers = DEFAULT_HEADERS.copy()
-    if token and token.strip():
-        headers["Authorization"] = f"Bearer {token.strip()}"
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     return headers
 
 

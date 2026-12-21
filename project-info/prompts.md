@@ -184,3 +184,8 @@ Die Analyse sendet Markdown-Auszüge an OpenAI und kann Kosten verursachen.
 
 starte app
 
+
+## 2026-12-21 09:40:00
+
+passe das Backend so an: die Anwendung muss den Token auch tatsächlich aus der Umgebungsvariable lesen und an GitHub übermitteln.
+
