@@ -189,3 +189,28 @@ starte app
 
 passe das Backend so an: die Anwendung muss den Token auch tatsächlich aus der Umgebungsvariable lesen und an GitHub übermitteln.
 
+
+## 2026-12-21 09:51:30
+
+der gefundenen Dateibaum zeigt Ordner und Dateien. Mache mir einen Vorschlag , wie ich tatsächlich die Inhalte der Dateien wenn möglich mit  Syntaxhighliting sehen kann
+
+
+## 2026-12-21 09:53:44
+
+Setze Ausbaustufe 1 um.
+
+
+## 2026-12-21 09:58:01
+
+Failed to fetch dynamically imported module: [http://localhost:5173/node_modules/.vite/deps/highlight__js_lib_common.js?v=7b1ce24d](http://localhost:5173/node_modules/.vite/deps/highlight__js_lib_common.js?v=7b1ce24d) [Auf GitHub öffnen](https://github.com/App-Akademie-Students/ols-fs-007-fileconverter_progress/blob/HEAD/docs/class-diagram.md)  
+
+
+## 2026-12-21 10:02:00
+
+md dateien werden nur als text dargestellt. wie kann man das ändern?
+
+
+## 2026-12-21 10:03:00
+
+bitte so umsetzen.
+

@@ -103,3 +103,65 @@ progress { width: 100%; accent-color: #9cd4ff; margin-bottom: 1rem; }
 .repo button { display: block; margin-top: .8rem; }
 
 #entries .delete { background: transparent; color: #ffb4b4; border: 1px solid currentColor; margin: .4rem .8rem .6rem 0; }
+
+.tree { min-width: 0; }
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 29%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(22rem, 62vh, 42rem);
+  border: 1px solid #35455e;
+  border-radius: .65rem;
+  background: #0d1117;
+  overflow: hidden;
+}
+.explorer:fullscreen { height: 100%; border: none; border-radius: 0; }
+.explorer > ul { overflow: auto; margin: 0; padding: .5rem; background: #101725; }
+.explorer li { margin: .1rem 0; }
+.explorer button { width: auto; margin: 0; min-height: 2rem; padding: .35rem .5rem; font-size: .85rem; }
+.explorer li button {
+  width: 100%; text-align: left; font: inherit; color: #c9d6ec;
+  background: transparent; overflow-wrap: anywhere;
+}
+.explorer li button:hover { background: #22334c; }
+.explorer li button[aria-current] { background: #20486b; color: white; }
+.explorer summary { color: #9cd4ff; padding: .35rem 0; }
+.viewer { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
+.viewer > div:first-child {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+  padding: .6rem; background: #202c41; font-size: .85rem;
+}
+.viewer strong { flex: 1 1 7rem; overflow-wrap: anywhere; }
+.viewer > div:last-child { overflow: auto; }
+.viewer p { margin: 1rem; color: #b9c7dc; }
+.viewer pre {
+  display: flex; margin: 0; padding: .85rem 0; width: max-content;
+  font: 14px/22px Consolas, monospace; tab-size: 4; color: #c9d1d9;
+}
+.viewer pre > span {
+  position: sticky; left: 0; user-select: none; text-align: right;
+  padding: 0 .85rem; color: #8594ab; background: #0d1117; border-right: 1px solid #303a4b;
+}
+.viewer code { padding: 0 1rem; font: inherit; }
+@media (max-width: 680px) {
+  .explorer { grid-template-columns: minmax(0, 1fr); grid-template-rows: 30% minmax(0, 1fr); height: 75vh; }
+}
+
+.viewer button[aria-pressed="false"] { background: #35455e; color: #e7edf8; }
+.viewer button[hidden] { display: none; }
+.viewer > div:first-child:has(button[aria-pressed]:not([hidden])) > strong { flex-basis: 100%; }
+.markdown { padding: 1.15rem; line-height: 1.6; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown h1, .markdown h2 { font-size: 1.35rem; padding-bottom: .35rem; border-bottom: 1px solid #35455e; }
+.markdown h2 { font-size: 1.2rem; }
+.markdown p { margin: .85rem 0; color: inherit; }
+.tree .markdown ul { list-style: disc; font-family: inherit; }
+.markdown img { max-width: 100%; height: auto; }
+.markdown .diagram { display: block; width: 100%; background: #182232; border-radius: .5rem; }
+.markdown table { display: block; overflow: auto; border-collapse: collapse; }
+.markdown td, .markdown th { padding: .3rem .6rem; border: 1px solid #45566e; }
+.markdown th, .markdown tr:nth-child(even) { background: #192437; }
+.markdown blockquote { margin: 1rem 0; border-left: 3px solid #667995; padding-left: 1rem; color: #b9c7dc; }
+.markdown code { font: .9rem/1.55 Consolas, monospace; background: #202c41; padding: .1rem .3rem; border-radius: .25rem; }
+.markdown pre { display: block; width: auto; overflow: auto; background: #141d2a; padding: .8rem; border-radius: .4rem; }
+.markdown pre code { background: transparent; padding: 0; }

@@ -1,3 +1,4 @@
+import 'highlight.js/styles/github-dark.css';
 import './styles.css';
 
 interface ProjectFileScan {
@@ -31,6 +32,7 @@ interface RepositoryPreviewResponse {
 
 interface TreeNode {
   folder: boolean;
+  file?: string;
   children: Map<string, TreeNode>;
 }
 
@@ -63,7 +65,7 @@ function list(items: string[], className = '') {
   return node;
 }
 
-function renderTree(children: Map<string, TreeNode>): HTMLUListElement {
+function renderTree(children: Map<string, TreeNode>, select: (path: string, button: HTMLButtonElement) => void): HTMLUListElement {
   const items = element('ul');
   for (const [name, node] of [...children].sort(([a, x], [b, y]) =>
     Number(y.folder) - Number(x.folder) || a.localeCompare(b, 'de')
@@ -72,14 +74,160 @@ function renderTree(children: Map<string, TreeNode>): HTMLUListElement {
     if (node.folder) {
       const details = element('details');
       details.append(element('summary', name + '/'));
-      if (node.children.size) details.append(renderTree(node.children));
+      if (node.children.size) details.append(renderTree(node.children, select));
       item.append(details);
     } else {
-      item.append(element('span', name));
+      const path = node.file;
+      if (path) {
+        const file = element('button', name);
+        file.dataset.path = path;
+        file.type = 'button';
+        file.onclick = () => select(path, file);
+        item.append(file);
+      } else {
+        item.append(element('span', name + ' (Submodul)'));
+      }
     }
     items.append(item);
   }
   return items;
+}
+
+async function sourceView(path: string, content: string) {
+  const pre = element('pre');
+  const code = element('code', content);
+  const numbers = element('span');
+  numbers.setAttribute('aria-hidden', 'true');
+  numbers.textContent = Array.from({ length: content.split(/\r\n?|\n/).length }, (_, i) => i + 1).join('\n');
+  pre.append(numbers, code);
+  const name = path.split('/').pop()!.toLowerCase();
+  const language = name.split('.').pop()!;
+  try {
+    const hljs = (await import('highlight.js/lib/common')).default;
+    if (language && hljs.getLanguage(language)) {
+      // Only the escaped markup produced by Highlight.js is inserted as HTML.
+      code.innerHTML = hljs.highlight(content, { language }).value;
+    }
+  } catch (error) {
+    // Keep the original text and line numbers when highlighting is unavailable.
+    console.warn('Syntaxhervorhebung nicht verfügbar.', error);
+  }
+  return pre;
+}
+
+function explorer(children: Map<string, TreeNode>, url: string) {
+  const panel = element('div');
+  panel.className = 'explorer';
+  const viewer = element('div');
+  viewer.className = 'viewer';
+  const toolbar = element('div');
+  const title = element('strong', 'Dateivorschau');
+  const copy = element('button', 'Kopieren');
+  copy.disabled = true;
+  const full = element('button', 'Vollbild');
+  full.hidden = !document.fullscreenEnabled;
+  const body = element('div');
+  const notice = element('p', 'Wähle eine Datei aus dem aktuellen Standardbranch aus.');
+  notice.setAttribute('role', 'status');
+  body.append(notice);
+  const preview = element('button', 'Vorschau');
+  const source = element('button', 'Quelltext');
+  preview.hidden = source.hidden = true;
+  toolbar.append(title, preview, source, copy, full);
+  viewer.append(toolbar, body);
+
+  full.onclick = async () => {
+    try {
+      if (document.fullscreenElement === panel) await document.exitFullscreen();
+      else await panel.requestFullscreen();
+    } catch {
+      full.textContent = 'Vollbild nicht verfügbar';
+    }
+  };
+  panel.onfullscreenchange = () => {
+    full.textContent = document.fullscreenElement === panel ? 'Vollbild beenden' : 'Vollbild';
+  };
+
+  const cache = new Map<string, string>();
+  const tree = renderTree(children, select);
+  function openFile(path: string) {
+    const file = tree.querySelector<HTMLButtonElement>('button[data-path="' + CSS.escape(path) + '"]');
+    if (!file) return false;
+    for (let parent = file.parentElement; parent && parent !== tree; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+    file.click();
+    file.scrollIntoView({ block: 'nearest' });
+    return true;
+  }
+  let selected: HTMLButtonElement | undefined;
+  let revision = 0;
+  async function select(path: string, file: HTMLButtonElement) {
+    const current = ++revision;
+    selected?.removeAttribute('aria-current');
+    selected = file;
+    file.setAttribute('aria-current', 'true');
+    title.textContent = path;
+    preview.hidden = source.hidden = true;
+    copy.disabled = true;
+    copy.textContent = 'Kopieren';
+    body.replaceChildren(notice);
+    notice.textContent = 'Datei wird geladen …';
+    try {
+      let content = cache.get(path);
+      if (content === undefined) {
+        const query = new URLSearchParams({ url, path });
+        content = (await request<{ content: string }>('file?' + query)).content;
+        if (revision !== current) return;
+        if (cache.size >= 8) cache.delete(cache.keys().next().value!);
+        cache.set(path, content);
+      }
+      const view = content ? await sourceView(path, content) : element('p', 'Die Datei ist leer.');
+      if (revision !== current) return;
+      function show(node: HTMLElement) {
+        body.replaceChildren(node);
+        body.scrollTo(0, 0);
+        preview.setAttribute('aria-pressed', String(node !== view));
+        source.setAttribute('aria-pressed', String(node === view));
+      }
+      show(view);
+      if (content && /\.(md|markdown|mdown)$/i.test(path)) {
+        try {
+          const { markdownView } = await import('./markdown');
+          if (revision !== current) return;
+          const article = markdownView(content, url, path, openFile);
+          preview.hidden = source.hidden = false;
+          preview.onclick = () => show(article);
+          source.onclick = () => show(view);
+          show(article);
+        } catch {
+          if (revision !== current) return;
+          body.prepend(element('p', 'Vorschau nicht verfügbar. Der Quelltext wird angezeigt.'));
+        }
+      }
+      copy.disabled = !content;
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(content);
+          if (revision === current) copy.textContent = 'Kopiert ✓';
+        } catch {
+          if (revision === current) copy.textContent = 'Kopieren fehlgeschlagen';
+        }
+      };
+    } catch (reason) {
+      if (revision !== current) return;
+      notice.textContent = message(reason) + ' ';
+      const link = element('a', 'Auf GitHub öffnen');
+      if (/^https:\/\/github\.com\//.test(url)) {
+        link.href = url.replace(/\/$/, '') + '/blob/HEAD/' + path.split('/').map(encodeURIComponent).join('/');
+        link.target = '_blank';
+        link.rel = 'noopener';
+        notice.append(link);
+      }
+    }
+  }
+  panel.append(tree, viewer);
+  return panel;
 }
 
 function render(preview: RepositoryPreviewResponse) {
@@ -129,11 +277,12 @@ function render(preview: RepositoryPreviewResponse) {
         const folder = index < parts.length - 1 || entry.type === 'tree';
         const node = siblings.get(name) ?? { folder, children: new Map<string, TreeNode>() };
         node.folder ||= folder;
+        if (!folder && entry.type === 'blob') node.file = entry.path;
         siblings.set(name, node);
         siblings = node.children;
       }
     }
-    tree.append(children.size ? renderTree(children) : element('p', 'Das Repository enthält keine Einträge.'));
+    tree.append(children.size ? explorer(children, preview.url) : element('p', 'Das Repository enthält keine Einträge.'));
   } else {
     tree.append(element('p', 'Dateibaum nicht verfügbar'));
   }
@@ -169,7 +318,7 @@ form.addEventListener('input', updateMode);
 updateMode();
 
 function setBusy(value: boolean) {
-  result.querySelectorAll<HTMLButtonElement>('.repo button').forEach(retry => { retry.disabled = value; });
+  result.querySelectorAll<HTMLButtonElement>('.repo > button').forEach(retry => { retry.disabled = value; });
   loading = button.disabled = input.readOnly = prefix.readOnly = value;
   examples.forEach(example => { example.disabled = value; });
   result.setAttribute('aria-busy', String(value));

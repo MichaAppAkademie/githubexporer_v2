@@ -303,3 +303,40 @@ async def get_repo_metadata(url: str) -> RepositoryPreviewResponse:
         documentation=documentation,
         repository_tree=repository_tree,
     )
+
+MAX_PREVIEW_BYTES = 500_000
+
+
+async def get_file_content(url: str, path: str) -> str:
+    target = parse_repo_url(url)
+    if any(part in {"", ".", ".."} for part in path.split("/")) or "\\" in path or "\0" in path:
+        raise ValueError("Ungültiger Dateipfad.")
+    api = f"{GITHUB_API}/repos/{target['owner']}/{target['repo']}"
+    async with httpx.AsyncClient(headers=github_headers(), timeout=15) as client:
+        repo = await client.get(api)
+        if repo.status_code == 404:
+            raise RepositoryNotFoundError("Repository nicht gefunden.")
+        repo.raise_for_status()
+        if repo.json().get("visibility") != "public":
+            raise RepositoryNotFoundError("Das Repository ist nicht öffentlich.")
+
+        async with client.stream(
+            "GET", f"{api}/contents/{quote(path)}",
+            headers={"Accept": "application/vnd.github.raw+json"},
+        ) as response:
+            if response.status_code == 404:
+                raise RepositoryNotFoundError("Datei auf dem Standardbranch nicht gefunden.")
+            if response.is_error:
+                await response.aread()
+            response.raise_for_status()
+            data = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(data) + len(chunk) > MAX_PREVIEW_BYTES:
+                    raise OverflowError("Die Datei ist größer als 500 KB.")
+                data.extend(chunk)
+    try:
+        if b"\0" not in data:
+            return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        pass
+    raise ValueError("Vorschau nur für UTF-8-Textdateien verfügbar.")

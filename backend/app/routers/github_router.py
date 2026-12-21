@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Body
 from app.services import archive
 from app.schemas.github_schema import DiscoveryRequest, RepositoryMatch, RepositoryPreviewResponse, RepositoryRequest
 from app.services.exceptions import DocumentationAnalysisError, RepositoryNotFoundError
-from app.services.github_service import discover_repositories, parse_github_url, parse_repo_url, get_repo_metadata
+from app.services.github_service import get_file_content, discover_repositories, parse_github_url, parse_repo_url, get_repo_metadata
 
 router = APIRouter(
     prefix="/api/repositories",
@@ -112,3 +112,11 @@ def open_archive(entry_id: int) -> RepositoryPreviewResponse:
     if preview is None:
         raise HTTPException(404, "Steckbrief nicht gefunden.")
     return preview
+
+@router.get("/file")
+async def preview_file(url: str, path: str):
+    with repository_errors():
+        try:
+            return {"content": await get_file_content(url, path)}
+        except OverflowError as exc:
+            raise HTTPException(413, str(exc)) from exc
